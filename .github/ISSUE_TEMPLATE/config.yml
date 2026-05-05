@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Operational alert / production down
+    url: https://status.mcmedia.io
+    about: Check status page first; on-call alerts go to Discord #alerts-critical

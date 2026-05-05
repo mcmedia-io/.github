@@ -1,0 +1,96 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "mcmedia.io shared Renovate preset. Edit here, fleet picks up next run.",
+  "extends": [
+    "config:recommended",
+    "group:allNonMajor",
+    ":semanticCommits",
+    ":dependencyDashboard",
+    ":maintainLockFilesWeekly",
+    ":timezone(Europe/Berlin)",
+    ":disableRateLimiting"
+  ],
+  "schedule": ["after 10pm every weekday", "before 6am every weekday", "every weekend"],
+  "prHourlyLimit": 4,
+  "prConcurrentLimit": 8,
+  "rangeStrategy": "bump",
+  "labels": ["dependencies"],
+  "vulnerabilityAlerts": {
+    "labels": ["security"],
+    "schedule": ["at any time"],
+    "automerge": false
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 5am on Monday"],
+    "automerge": true,
+    "automergeType": "branch"
+  },
+  "packageRules": [
+    {
+      "description": "Auto-merge devDependencies minor + patch on green CI",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "branch",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Astro core + integrations grouped, no automerge",
+      "matchPackagePatterns": ["^astro$", "^@astrojs/"],
+      "groupName": "astro core",
+      "automerge": false
+    },
+    {
+      "description": "Tailwind v4 still rapidly evolving — manual review",
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/vite", "@tailwindcss/postcss"],
+      "groupName": "tailwind",
+      "automerge": false
+    },
+    {
+      "description": "Self-hosted variable fonts — group + automerge",
+      "matchPackagePrefixes": ["@fontsource-variable/", "@fontsource/"],
+      "groupName": "self-hosted fonts",
+      "automerge": true,
+      "automergeType": "branch",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Don't open PRs for engines field",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "enabled": false
+    },
+    {
+      "description": "Major updates always require human review",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependencies", "breaking"]
+    },
+    {
+      "description": "GitHub Actions grouped + automerged after CI",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true,
+      "automergeType": "branch",
+      "platformAutomerge": true
+    },
+    {
+      "description": "Docker base images grouped",
+      "matchDatasources": ["docker"],
+      "groupName": "docker base images",
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": false
+    },
+    {
+      "description": "Postgres / MariaDB / Redis base images — pin to current major, no surprise upgrades",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "mariadb", "mysql", "redis", "clickhouse/clickhouse-server"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ],
+  "postUpdateOptions": ["pnpmDedupe"],
+  "ignorePaths": ["**/node_modules/**", "**/dist/**", "**/.astro/**"]
+}
